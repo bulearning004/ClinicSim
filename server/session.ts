@@ -23,9 +23,12 @@ export function getValidatedEncryptionKey(): Buffer {
   const rawSecret = process.env.CASE_SESSION_ENCRYPTION_KEY;
 
   if (!rawSecret || typeof rawSecret !== 'string' || !rawSecret.trim()) {
-    // Generate secure in-memory key for current server instance
-    cachedEncryptionKey = crypto.randomBytes(32);
-    console.info('[Session Security] Initialized in-memory AES-256-GCM session encryption key.');
+    // If CASE_SESSION_ENCRYPTION_KEY is not explicitly set, derive a stable deterministic
+    // 32-byte key from the server environment (GEMINI_API_KEY + deployment salt) so that
+    // multiple serverless instances (e.g. Netlify Functions) share the exact same encryption key.
+    const fallbackSeed = (process.env.GEMINI_API_KEY || 'default-clinicsim-session-key') + '::clinicsim::aes-256-gcm-salt';
+    cachedEncryptionKey = crypto.createHash('sha256').update(fallbackSeed).digest();
+    console.info('[Session Security] Initialized stable AES-256-GCM session key derived from environment.');
     return cachedEncryptionKey;
   }
 
