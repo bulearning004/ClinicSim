@@ -1,0 +1,6 @@
+{
+  "name": "Clinical Simulation — History Taking & Diagnostic Reasoning",
+  "description": "แอปพลิเคชันจำลองสถานการณ์ทางคลินิกสำหรับฝึกการซักประวัติและ Diagnostic Reasoning",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
