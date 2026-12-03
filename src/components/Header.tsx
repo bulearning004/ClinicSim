@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
         data-testid="interview-header"
         className="relative z-30 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-6 lg:px-8 py-2 sm:py-0 min-h-14 sm:h-16 bg-[#04262F]/70 backdrop-blur-xs border-b border-[#F2D591]/20 shrink-0 select-none"
       >
-        {/* Left: ClinSim AI Logo + ห้องซักประวัติ */}
+        {/* Left: ClinSim AI Logo + ห้องตรวจโรค */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {!logoError ? (
             <img
@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
 
           <h1 className="text-xs sm:text-base lg:text-lg font-bold text-[#FFF5D6] tracking-tight truncate">
-            ห้องซักประวัติ
+            ห้องตรวจโรค
           </h1>
         </div>
 
