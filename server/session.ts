@@ -1,60 +1,116 @@
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 
-dotenv.config({ override: true });
+if (!process.env.NETLIFY) {
+  dotenv.config({ override: process.env.NODE_ENV !== 'production' });
+}
 
-let cachedEncryptionKey: Buffer | null = null;
+export class SessionConfigError extends Error {
+  readonly code = 'missing_session_encryption_key' as const;
+  readonly httpStatus = 500;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'SessionConfigError';
+  }
+}
+
+export interface SessionKeyOptions {
+  /** Require CASE_SESSION_ENCRYPTION_KEY to be explicitly set (always true on Netlify). */
+  requireConfiguredKey?: boolean;
+}
+
+let cachedSecretValue: string | null = null;
+let cachedDerivedKey: Buffer | null = null;
+let ephemeralLocalKey: Buffer | null = null;
+let warnedMissingLocalKey = false;
+let warnedMissingNetlifyKey = false;
+
+function isStrictKeyRequired(options?: SessionKeyOptions): boolean {
+  return Boolean(options?.requireConfiguredKey || process.env.NETLIFY);
+}
 
 /**
- * Derives a 32-byte (256-bit) encryption key from CASE_SESSION_ENCRYPTION_KEY or generates
- * an in-memory cryptographically secure key if not set.
+ * Derives a 32-byte (256-bit) encryption key from CASE_SESSION_ENCRYPTION_KEY.
  *
  * Supports:
  * - 64-char Hex string (32 bytes)
  * - Base64 32-byte string
  * - SHA-256 derivation from arbitrary passphrase string
- * - Ephemeral in-memory fallback (crypto.randomBytes(32)) if unset
+ *
+ * On Netlify (or when requireConfiguredKey is true), missing CASE_SESSION_ENCRYPTION_KEY
+ * throws SessionConfigError and never falls back to a default key.
+ * For local non-Netlify development only, an ephemeral in-memory key is generated per process.
  */
-export function getValidatedEncryptionKey(): Buffer {
-  if (cachedEncryptionKey) {
-    return cachedEncryptionKey;
+export function getValidatedEncryptionKey(options: SessionKeyOptions = {}): Buffer {
+  const rawSecret =
+    typeof process.env.CASE_SESSION_ENCRYPTION_KEY === 'string'
+      ? process.env.CASE_SESSION_ENCRYPTION_KEY.trim()
+      : '';
+
+  if (!rawSecret) {
+    if (isStrictKeyRequired(options)) {
+      throw new SessionConfigError(
+        'ยังไม่ได้ตั้งค่า CASE_SESSION_ENCRYPTION_KEY บนเซิร์ฟเวอร์ Netlify กรุณากำหนดตัวแปรสภาพแวดล้อมนี้ใน Netlify ก่อนใช้งาน'
+      );
+    }
+
+    if (!ephemeralLocalKey) {
+      ephemeralLocalKey = crypto.randomBytes(32);
+    }
+    if (!warnedMissingLocalKey) {
+      warnedMissingLocalKey = true;
+      console.warn(
+        '[Session Security] CASE_SESSION_ENCRYPTION_KEY is not set; using an ephemeral in-memory session key for this local process. Set CASE_SESSION_ENCRYPTION_KEY explicitly in production.'
+      );
+    }
+    return ephemeralLocalKey;
   }
 
-  const rawSecret = process.env.CASE_SESSION_ENCRYPTION_KEY;
-
-  if (!rawSecret || typeof rawSecret !== 'string' || !rawSecret.trim()) {
-    // If CASE_SESSION_ENCRYPTION_KEY is not explicitly set, derive a stable deterministic
-    // 32-byte key from the server environment (GEMINI_API_KEY + deployment salt) so that
-    // multiple serverless instances (e.g. Netlify Functions) share the exact same encryption key.
-    const fallbackSeed = (process.env.GEMINI_API_KEY || 'default-clinicsim-session-key') + '::clinicsim::aes-256-gcm-salt';
-    cachedEncryptionKey = crypto.createHash('sha256').update(fallbackSeed).digest();
-    console.info('[Session Security] Initialized stable AES-256-GCM session key derived from environment.');
-    return cachedEncryptionKey;
+  if (cachedDerivedKey && cachedSecretValue === rawSecret) {
+    return cachedDerivedKey;
   }
 
-  const trimmed = rawSecret.trim();
+  let derived: Buffer | null = null;
 
   // A. Exactly 64 hexadecimal characters (32 bytes)
-  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) {
-    cachedEncryptionKey = Buffer.from(trimmed, 'hex');
+  if (/^[0-9a-fA-F]{64}$/.test(rawSecret)) {
+    derived = Buffer.from(rawSecret, 'hex');
   }
   // B. Valid Base64 that decodes to exactly 32 bytes
-  else if (/^(?:[A-Za-z0-9+/]{43}=|[A-Za-z0-9+/]{42}==|[A-Za-z0-9+/]{44})$/.test(trimmed)) {
-    const decoded = Buffer.from(trimmed, 'base64');
+  else if (/^(?:[A-Za-z0-9+/]{43}=|[A-Za-z0-9+/]{42}==|[A-Za-z0-9+/]{44})$/.test(rawSecret)) {
+    const decoded = Buffer.from(rawSecret, 'base64');
     if (decoded.length === 32) {
-      cachedEncryptionKey = decoded;
+      derived = decoded;
     }
   }
   // C. Passphrase fallback: Derive 32-byte key using SHA-256
-  if (!cachedEncryptionKey) {
-    cachedEncryptionKey = crypto.createHash('sha256').update(trimmed).digest();
+  if (!derived) {
+    derived = crypto.createHash('sha256').update(rawSecret).digest();
   }
 
-  return cachedEncryptionKey;
+  cachedSecretValue = rawSecret;
+  cachedDerivedKey = derived;
+  return derived;
 }
 
-export function validateEncryptionKeyStartup(): void {
-  getValidatedEncryptionKey();
+export function validateEncryptionKeyStartup(options: SessionKeyOptions = {}): void {
+  const rawSecret =
+    typeof process.env.CASE_SESSION_ENCRYPTION_KEY === 'string'
+      ? process.env.CASE_SESSION_ENCRYPTION_KEY.trim()
+      : '';
+
+  if (!rawSecret && isStrictKeyRequired(options)) {
+    if (!warnedMissingNetlifyKey) {
+      warnedMissingNetlifyKey = true;
+      console.error(
+        '[Session Security] CASE_SESSION_ENCRYPTION_KEY is missing in Netlify runtime. Session endpoints will return a configuration error until it is set.'
+      );
+    }
+    return;
+  }
+
+  getValidatedEncryptionKey(options);
 }
 
 export interface CaseSessionPayload {
@@ -69,7 +125,12 @@ export interface CaseSessionPayload {
  * Format: v1.<iv>.<ciphertext>.<authTag> (all Base64URL encoded)
  * Prevents learners from decoding caseId / diagnosis / rubric from client-side tokens.
  */
-export function createCaseSessionToken(caseId: string, ttlMs: number = 2 * 60 * 60 * 1000): string {
+export function createCaseSessionToken(
+  caseId: string,
+  ttlMs: number = 2 * 60 * 60 * 1000,
+  options: SessionKeyOptions = {}
+): string {
+  const key = getValidatedEncryptionKey(options);
   const now = Date.now();
   const payload: CaseSessionPayload = {
     caseId,
@@ -78,7 +139,6 @@ export function createCaseSessionToken(caseId: string, ttlMs: number = 2 * 60 * 
     expiresAt: now + ttlMs,
   };
 
-  const key = getValidatedEncryptionKey();
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
 
@@ -94,10 +154,18 @@ export function createCaseSessionToken(caseId: string, ttlMs: number = 2 * 60 * 
 
 /**
  * Verifies and decrypts the opaque case session token.
- * Validates version, ciphertext integrity via auth tag, expiration, and payload structure.
+ * Validates encryption key configuration first (re-throwing SessionConfigError on Netlify when unset),
+ * then verifies version, ciphertext integrity via auth tag, expiration, and payload structure.
  * Returns null safely on tampering, truncation, invalid signature, or expiration.
  */
-export function verifyCaseSessionToken(token: string): CaseSessionPayload | null {
+export function verifyCaseSessionToken(
+  token: string,
+  options: SessionKeyOptions = {}
+): CaseSessionPayload | null {
+  // Enforce required encryption key before evaluating any token so missing Netlify config
+  // always surfaces as a configuration error and never accepts a default-key session.
+  const key = getValidatedEncryptionKey(options);
+
   try {
     if (!token || typeof token !== 'string') return null;
 
@@ -111,7 +179,6 @@ export function verifyCaseSessionToken(token: string): CaseSessionPayload | null
 
     if (iv.length !== 12 || authTag.length !== 16) return null;
 
-    const key = getValidatedEncryptionKey();
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
     decipher.setAuthTag(authTag);
 
@@ -131,10 +198,14 @@ export function verifyCaseSessionToken(token: string): CaseSessionPayload | null
     }
 
     return payload;
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof SessionConfigError) {
+      throw err;
+    }
     // Fail closed safely without exposing cryptographic details
     return null;
   }
 }
+
 
 

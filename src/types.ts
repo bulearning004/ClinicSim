@@ -1,20 +1,21 @@
-export type SimulationState = 'READY' | 'ACTIVE' | 'SUBMITTING' | 'COMPLETED';
+export type SimulationState = 'READY' | 'WAITING_ROOM' | 'BRIEFING' | 'ACTIVE' | 'SUBMITTING' | 'COMPLETED';
 
 export interface VitalSigns {
-  temperature: string;
-  heartRate: string;
-  respiratoryRate: string;
-  bloodPressure: string;
-  spo2: string;
+  temperature?: string | null;
+  heartRate?: string | null;
+  respiratoryRate?: string | null;
+  bloodPressure?: string | null;
+  spo2?: string | null;
 }
 
 export interface PublicPatientData {
+  portraitKey: string;
   displayName: string;
   age: number;
   sex: string;
   chiefComplaint: string;
   appearance: string;
-  vitalSigns: VitalSigns;
+  vitalSigns?: VitalSigns;
 }
 
 export interface ConversationMessage {

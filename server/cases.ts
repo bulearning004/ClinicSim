@@ -25,6 +25,7 @@ export const CLINICAL_CASES: Record<string, HiddenClinicalCase> = {
     diagnosis: 'COVID-19',
     category: 'respiratory',
     publicPatient: {
+      portraitKey: 'patient_01',
       displayName: 'คุณธนกฤต',
       age: 24,
       sex: 'ชาย',
@@ -146,6 +147,7 @@ export const CLINICAL_CASES: Record<string, HiddenClinicalCase> = {
     diagnosis: 'Influenza',
     category: 'respiratory',
     publicPatient: {
+      portraitKey: 'patient_02',
       displayName: 'คุณพิมพ์ชนก',
       age: 21,
       sex: 'หญิง',
@@ -262,6 +264,7 @@ export const CLINICAL_CASES: Record<string, HiddenClinicalCase> = {
     diagnosis: 'Common Cold',
     category: 'respiratory',
     publicPatient: {
+      portraitKey: 'patient_03',
       displayName: 'คุณณัฐดนัย',
       age: 20,
       sex: 'ชาย',
@@ -365,6 +368,7 @@ export const CLINICAL_CASES: Record<string, HiddenClinicalCase> = {
     diagnosis: 'Acute Appendicitis',
     category: 'abdominal',
     publicPatient: {
+      portraitKey: 'patient_04',
       displayName: 'คุณกิตติ',
       age: 20,
       sex: 'ชาย',
@@ -465,6 +469,7 @@ export const CLINICAL_CASES: Record<string, HiddenClinicalCase> = {
     diagnosis: 'Gastritis',
     category: 'abdominal',
     publicPatient: {
+      portraitKey: 'patient_05',
       displayName: 'คุณศิริพร',
       age: 28,
       sex: 'หญิง',

@@ -21,3 +21,303 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.notebook-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.notebook-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.notebook-scroll::-webkit-scrollbar-thumb {
+  background: rgba(146, 102, 58, 0.32);
+  border-radius: 9999px;
+}
+.notebook-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(146, 102, 58, 0.52);
+}
+
+@keyframes voice-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.voice-wave-bar {
+  animation: voice-wave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.voice-wave-bar-1 { animation-delay: 0ms; }
+.voice-wave-bar-2 { animation-delay: 140ms; }
+.voice-wave-bar-3 { animation-delay: 280ms; }
+.voice-wave-bar-4 { animation-delay: 180ms; }
+.voice-wave-bar-5 { animation-delay: 80ms; }
+
+@keyframes landing-scene-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes landing-title-settle {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes landing-rays-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-14deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@keyframes landing-cta-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-cta-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes landing-logo-idle-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes landing-rays-accent {
+  0%, 76%, 100% {
+    opacity: 0.92;
+    transform: scale(1) rotate(0deg);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1.11) rotate(5deg);
+  }
+  91% {
+    opacity: 0.96;
+    transform: scale(0.98) rotate(-2deg);
+  }
+}
+
+.landing-scene-enter {
+  animation: landing-scene-fade 420ms ease-out both;
+}
+
+.landing-title-enter {
+  animation: landing-title-settle 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.landing-logo-float {
+  animation: landing-logo-idle-float 4.5s ease-in-out 660ms infinite;
+  will-change: transform;
+}
+
+.landing-rays-enter {
+  animation: landing-rays-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+}
+
+.landing-rays-accent {
+  animation: landing-rays-accent 6.8s ease-in-out 1.4s infinite;
+  will-change: transform, opacity;
+}
+
+.landing-cta-enter {
+  animation: landing-cta-slide 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.landing-cta-sheen {
+  animation: landing-cta-sweep 750ms ease-in-out 620ms 1 forwards;
+}
+
+.landing-start-label {
+  font-family: 'Kanit', 'Prompt', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.25rem, 2.4vw, 1.875rem);
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-wave-bar {
+    animation: none !important;
+    transform: scaleY(0.7);
+    opacity: 0.85;
+  }
+
+  .landing-scene-enter,
+  .landing-title-enter,
+  .landing-logo-float,
+  .landing-rays-enter,
+  .landing-rays-accent,
+  .landing-cta-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .landing-cta-sheen {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .submission-modal-enter,
+  .submission-modal-exit,
+  .submission-backdrop-enter,
+  .submission-backdrop-exit,
+  .screen-transition-stage {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes submission-backdrop-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes submission-backdrop-fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes submission-modal-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes submission-modal-leave {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+}
+
+.submission-backdrop-enter {
+  animation: submission-backdrop-fade-in 190ms ease-out both;
+}
+
+.submission-backdrop-exit {
+  animation: submission-backdrop-fade-out 170ms ease-in both;
+}
+
+.submission-modal-enter {
+  animation: submission-modal-pop 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.submission-modal-exit {
+  animation: submission-modal-leave 170ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.screen-transition-stage {
+  transition: opacity 120ms ease-out;
+  will-change: opacity;
+}
+
+/* Warm cream paper board surface using supplied local paper texture */
+.submission-paper-surface {
+  background-color: #fbf3e1;
+  background-image:
+    linear-gradient(180deg, rgba(255, 252, 244, 0.42) 0%, rgba(246, 232, 203, 0.24) 100%),
+    url('/assets/submission/cream-paper-texture.png');
+  background-size: cover, 420px 420px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* 9-sliced champagne-gold frame matched to submission-board-frame.png (1254x1254, corner curve <= 180px, stroke inset ~78px) */
+.submission-board-frame-overlay {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 56px;
+  border-image-source: url('/assets/submission/submission-board-frame.png');
+  border-image-slice: 200;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 16px 34px rgba(3, 24, 28, 0.44));
+}
+
+/* 9-sliced ornate brass folder frame matched to evaluation-folder-frame.png (1680x945, margins ~101px, corner brackets <= 205px) */
+.evaluation-folder-frame-overlay {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 72px;
+  border-image-source: url('/assets/evaluation/evaluation-folder-frame.png');
+  border-image-slice: 205;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 10px 22px rgba(32, 22, 6, 0.24));
+}
+
+
+
+
